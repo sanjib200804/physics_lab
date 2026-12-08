@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { ArrowRight, ArrowDown } from 'lucide-react';
-import Galaxy from '../Galaxy';
 import TextType from '../TextType';
-import { Button } from '../ui/button';
+import { Dither } from '../ui/dither';
+import { ShimmerButton } from '../ui/shimmer-button';
 import { PendulumOrbitalCanvas } from './PendulumOrbitalCanvas';
 import { setupResponsiveHero } from '../../animations/responsive/responsiveAnimationManager';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
@@ -20,18 +20,6 @@ export const HeroSection = ({
   const pendulumSceneRef = useRef(null);
 
   const prefersReducedMotion = useReducedMotion();
-  const [isDark, setIsDark] = useState(() =>
-    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
-  );
-
-  useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => setIsDark(root.classList.contains('dark'));
-    syncTheme();
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -68,23 +56,14 @@ export const HeroSection = ({
       ref={containerRef}
       className="relative pt-24 pb-8 sm:pt-28 sm:pb-12 lg:pt-32 lg:pb-16 lg:min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden bg-white dark:bg-[#0D111A]"
     >
-      {/* Interactive WebGL Galaxy Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
-        <Galaxy
-          transparent
-          lightMode={!isDark}
-          starColors={isDark ? ['#4D7DFF', '#9B75FF', '#F3F0E8'] : ['#3569FF', '#8055ED', '#15161A']}
-          density={0.9}
-          starSpeed={0.45}
-          speed={0.85}
-          glowIntensity={isDark ? 0.35 : 0.25}
-          twinkleIntensity={0.35}
-          rotationSpeed={0.08}
-          repulsionStrength={1.6}
-          opacity={isDark ? 0.75 : 0.45}
-          disableAnimation={prefersReducedMotion}
-        />
-      </div>
+      {/* Magic UI Dither Background */}
+      <Dither
+        pattern="horizon"
+        colors={['#8055ED', '#3569FF']}
+        intensity={0.85}
+        interactive
+        className="z-0"
+      />
 
       {/* Main Editorial Hero Grid */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -103,22 +82,26 @@ export const HeroSection = ({
             </div>
 
             {/* Editorial Headline with Looping TextType Animation */}
-            <div className="space-y-1.5 mb-4">
+            <div className="space-y-2 mb-4">
               <h1
                 ref={headlineLine1Ref}
-                className="text-[clamp(1.75rem,6.5vw,3.75rem)] font-extrabold tracking-tight text-[#15161A] dark:text-white leading-[1.06]"
+                className="text-[clamp(1.5rem,4.8vw,3.15rem)] font-extrabold tracking-tight text-[#15161A] dark:text-white leading-[1.1]"
               >
-                Real Physics Labs.
+                Don&apos;t Just Learn Physics. Experience It.
               </h1>
               <h1
                 ref={headlineLine2Ref}
-                className="text-[clamp(1.5rem,5.8vw,3.35rem)] font-extrabold tracking-tight leading-[1.1] whitespace-nowrap min-h-[1.15em]"
+                className="text-[clamp(1.2rem,4.8vw,2.85rem)] font-extrabold tracking-tight leading-[1.15] whitespace-nowrap min-h-[1.2em]"
               >
                 <TextType
                   text={[
-                    'Record Live Readings.',
-                    'Plot Instant Graphs.',
-                    'Calculate Real Results.',
+                    'Explore Interactive Labs',
+                    'Capture Every Measurement',
+                    'Watch Data Come Alive',
+                    'Discover the Mathematics',
+                    'Understand Every Experiment',
+                    'Visualize Physical Laws',
+                    'Generate Scientific Reports',
                   ]}
                   as="span"
                   typingSpeed={55}
@@ -128,7 +111,15 @@ export const HeroSection = ({
                   showCursor={true}
                   cursorStyle="bar"
                   cursorColor="#3569FF"
-                  textColors={['#3569FF', '#8055ED', '#3569FF']}
+                  textColors={[
+                    '#3569FF',
+                    '#8055ED',
+                    '#3569FF',
+                    '#8055ED',
+                    '#3569FF',
+                    '#8055ED',
+                    '#3569FF',
+                  ]}
                   typeEffect="fade"
                 />
               </h1>
@@ -147,14 +138,16 @@ export const HeroSection = ({
               ref={ctaButtonsRef}
               className="flex flex-wrap items-center gap-3 mb-5"
             >
-              <Button
+              <ShimmerButton
                 type="button"
                 onClick={handleScrollToExperiments}
-                className="h-11 px-6 rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] font-semibold text-xs sm:text-sm shadow-sm transition-all duration-200 flex items-center gap-2 group cursor-pointer"
+                shimmerColor="#60A5FA"
+                background="#15161A"
+                className="h-11 px-6 text-xs sm:text-sm font-semibold shadow-sm gap-2"
               >
                 <span>Explore Experiments</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              </ShimmerButton>
             </div>
 
             {/* Scroll Indicator */}

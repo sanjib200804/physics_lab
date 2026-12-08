@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Bookmark, PlusCircle, Power, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
+import { MagicCard } from '../../ui/magic-card';
 import { Badge } from '../../ui/badge';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
+import { LabMeter } from '../shared/LabMeter';
+import { SupplyControl } from '../shared/SupplyControl';
+import { solveDiodeBias } from '../shared/virtualLabPhysics';
 
 const createEmptyRows = () =>
   Array.from({ length: 6 }, () => ({ v: '', i: '' }));
@@ -19,6 +23,38 @@ export default function PNJunctionExperimentPage({
 
   const [forwardRows, setForwardRows] = useState(createEmptyRows);
   const [reverseRows, setReverseRows] = useState(createEmptyRows);
+
+  // Virtual Lab state
+  const [biasMode, setBiasMode] = useState('forward'); // 'forward' | 'reverse'
+  const [diodeType, setDiodeType] = useState('Ge'); // 'Ge' | 'Si'
+  const [supplyV, setSupplyV] = useState(0);
+  const [isSwitchOn, setIsSwitchOn] = useState(true);
+
+  const labReading = useMemo(
+    () => solveDiodeBias(supplyV, biasMode, diodeType, isSwitchOn),
+    [supplyV, biasMode, diodeType, isSwitchOn]
+  );
+
+  const handleBiasChange = (nextMode) => {
+    setBiasMode(nextMode);
+    setSupplyV(0);
+  };
+
+  const handleRecordReading = () => {
+    const setter = biasMode === 'forward' ? setForwardRows : setReverseRows;
+    setter((prev) => {
+      const emptyIdx = prev.findIndex((r) => r.v === '' && r.i === '');
+      const targetIdx = emptyIdx !== -1 ? emptyIdx : prev.length - 1;
+      return prev.map((row, idx) =>
+        idx === targetIdx
+          ? {
+              v: labReading.vDiode.toFixed(2),
+              i: labReading.currentValue.toFixed(2),
+            }
+          : row
+      );
+    });
+  };
 
   const handleRowChange = (setter, idx, field, value) => {
     setter((prev) =>
@@ -333,6 +369,155 @@ export default function PNJunctionExperimentPage({
           </div>
         </CardContent>
       </Card>
+
+      {/* Virtual Lab Workbench */}
+      <MagicCard
+        gradientFrom="#3569FF"
+        gradientTo="#8055ED"
+        gradientColor="#3569FF"
+        gradientOpacity={0.07}
+        className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs"
+      >
+        <div className="p-4 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#3569FF] font-scientific-mono block">
+                VIRTUAL LAB WORKBENCH
+              </span>
+              <p className="text-xs text-[#77766F] dark:text-[#8E93A2] mt-0.5">
+                Switch between Forward (Fig. 1) and Reverse (Fig. 2) bias, adjust voltage, and record readings.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              variant={isSwitchOn ? 'default' : 'outline'}
+              onClick={() => setIsSwitchOn((prev) => !prev)}
+              className="rounded-full text-xs cursor-pointer"
+            >
+              <Power className="w-3.5 h-3.5 mr-1.5" />
+              <span>Switch: {isSwitchOn ? 'ON' : 'OFF'}</span>
+            </Button>
+          </div>
+
+          {/* Bias Mode & Diode Type Selectors */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="grid grid-cols-2 gap-2 flex-1">
+              <button
+                type="button"
+                onClick={() => handleBiasChange('forward')}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  biasMode === 'forward'
+                    ? 'border-[#3569FF] bg-[#3569FF]/10 text-[#15161A] dark:text-white'
+                    : 'border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white'
+                }`}
+              >
+                Forward Bias (Fig. 1)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBiasChange('reverse')}
+                className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                  biasMode === 'reverse'
+                    ? 'border-[#8055ED] bg-[#8055ED]/10 text-[#15161A] dark:text-white'
+                    : 'border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white'
+                }`}
+              >
+                Reverse Bias (Fig. 2)
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:w-52">
+              {['Ge', 'Si'].map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setDiodeType(type)}
+                  className={`py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                    diodeType === type
+                      ? 'border-[#15161A] dark:border-white bg-black/5 dark:bg-white/10 text-[#15161A] dark:text-white'
+                      : 'border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white'
+                  }`}
+                >
+                  {type} ({type === 'Ge' ? '0.3 V' : '0.7 V'})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            {/* Left: Supply Control + Junction State */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="p-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-neutral-50/80 dark:bg-[#0D111A] flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-[#15161A] dark:text-white">
+                    {diodeType} P-N Junction Diode — {biasMode === 'forward' ? 'Forward' : 'Reverse'} Bias
+                  </div>
+                  <div className="text-[11px] font-scientific-mono text-[#77766F] dark:text-[#8E93A2]">
+                    {!isSwitchOn
+                      ? 'Circuit switch is OFF'
+                      : biasMode === 'forward'
+                        ? labReading.vDiode >= (diodeType === 'Ge' ? 0.3 : 0.7)
+                          ? 'Depletion barrier reduced — rapid current rise'
+                          : 'Below cut-in voltage — minimal current'
+                        : 'Depletion layer widened — reverse saturation current'}
+                  </div>
+                </div>
+                <span
+                  className={`w-3 h-3 rounded-full shrink-0 ${
+                    !isSwitchOn
+                      ? 'bg-neutral-400'
+                      : biasMode === 'forward' && labReading.currentValue > 0.5
+                        ? 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.6)]'
+                        : 'bg-[#3569FF]'
+                  }`}
+                />
+              </div>
+
+              <SupplyControl
+                label="Regulated DC Power Supply"
+                value={supplyV}
+                min={0}
+                max={biasMode === 'forward' ? 3 : 30}
+                step={biasMode === 'forward' ? 0.05 : 0.5}
+                fineStep={biasMode === 'forward' ? 0.1 : 0.5}
+                disabled={!isSwitchOn}
+                onChange={setSupplyV}
+              />
+            </div>
+
+            {/* Right: Live Digital Meters & Record Action */}
+            <div className="lg:col-span-5 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <LabMeter
+                  label={biasMode === 'forward' ? 'Voltmeter (V_F)' : 'Voltmeter (V_R)'}
+                  value={labReading.vDiode.toFixed(2)}
+                  unit="V"
+                  accent="#3569FF"
+                />
+                <LabMeter
+                  label={biasMode === 'forward' ? 'Milliammeter (I_F)' : 'Microammeter (I_R)'}
+                  value={labReading.currentValue.toFixed(2)}
+                  unit={labReading.unit}
+                  accent={biasMode === 'forward' ? '#10B981' : '#8055ED'}
+                />
+              </div>
+
+              <Button
+                type="button"
+                onClick={handleRecordReading}
+                className="w-full h-10 rounded-xl bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] text-xs font-semibold cursor-pointer"
+              >
+                <PlusCircle className="w-3.5 h-3.5 mr-1.5" />
+                <span>
+                  Record {biasMode === 'forward' ? 'Forward' : 'Reverse'} Reading
+                </span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </MagicCard>
 
       {/* Observation Table */}
       <Card className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs">

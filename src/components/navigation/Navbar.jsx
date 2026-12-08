@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { GlassNav } from '../glass/GlassNav';
+import { ShimmerButton } from '../ui/shimmer-button';
 
 export const Navbar = ({
   onOpenSearch,
@@ -120,14 +121,14 @@ export const Navbar = ({
             ))}
           </nav>
 
-          {/* Controls: Search, Bookmarks, Theme, CTA */}
+          {/* Controls: Search, Bookmarks, Theme, CTA (Desktop) + Hamburger (Mobile) */}
           <div className="flex items-center gap-2 sm:gap-2.5">
             {/* Search Trigger */}
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search experiments"
-              className="p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
+              className="hidden lg:inline-flex p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -136,7 +137,7 @@ export const Navbar = ({
             <Link
               to="/saved"
               aria-label="View saved experiments"
-              className="relative p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
+              className="hidden lg:inline-flex relative p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
             >
               <Bookmark className="w-4 h-4" />
               {bookmarksCount > 0 && (
@@ -151,27 +152,29 @@ export const Navbar = ({
               type="button"
               onClick={onToggleTheme}
               aria-label="Toggle color theme"
-              className="p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
+              className="hidden lg:inline-flex p-2.5 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white hover:bg-white transition-all cursor-pointer shadow-2xs"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             {/* Primary Action Button: Explore Experiments */}
-            <button
+            <ShimmerButton
               type="button"
               onClick={() => navigate('/experiments')}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] text-xs font-semibold shadow-sm transition-all duration-200 cursor-pointer"
+              shimmerColor="#60A5FA"
+              background="#15161A"
+              className="hidden lg:inline-flex h-9 px-4 py-2 text-xs font-semibold shadow-sm gap-2"
             >
               <span>Explore Experiments</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </ShimmerButton>
 
             {/* Mobile Hamburger Toggle */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle navigation menu"
-              className="lg:hidden p-2 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#15161A] dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
+              className="lg:hidden p-2 rounded-xl bg-white/80 dark:bg-[#141926]/80 border border-black/10 dark:border-white/10 text-[#15161A] dark:text-white hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -223,16 +226,48 @@ export const Navbar = ({
                 ))}
 
                 <div className="pt-4 mt-2 border-t border-black/5 dark:border-white/10 flex flex-col gap-2">
-                  <button
+                  <div className="grid grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        onOpenSearch();
+                      }}
+                      className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold text-[#15161A] dark:text-white cursor-pointer"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                      <span>Search</span>
+                    </button>
+                    <Link
+                      to="/saved"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold text-[#15161A] dark:text-white"
+                    >
+                      <Bookmark className="w-3.5 h-3.5" />
+                      <span>Saved{bookmarksCount > 0 ? ` (${bookmarksCount})` : ''}</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={onToggleTheme}
+                      className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-black/10 dark:border-white/10 text-xs font-semibold text-[#15161A] dark:text-white cursor-pointer"
+                    >
+                      {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                      <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+                    </button>
+                  </div>
+
+                  <ShimmerButton
                     type="button"
                     onClick={() => {
                       navigate('/experiments');
                       setMobileMenuOpen(false);
                     }}
-                    className="w-full py-3 rounded-full bg-[#15161A] dark:bg-white text-white dark:text-[#15161A] font-semibold text-center text-sm shadow-sm cursor-pointer"
+                    shimmerColor="#60A5FA"
+                    background="#15161A"
+                    className="w-full py-3 text-sm font-semibold shadow-sm"
                   >
-                    Explore Experiment Library
-                  </button>
+                    Explore Experiments
+                  </ShimmerButton>
                 </div>
               </div>
             </motion.div>

@@ -4,6 +4,7 @@ import { EXPERIMENTS_DATA } from '../../data/experimentsData';
 import { MagicCard } from '../ui/magic-card';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
+import { ShimmerButton } from '../ui/shimmer-button';
 
 export const SavedPage = ({
   bookmarks = [],
@@ -61,14 +62,16 @@ export const SavedPage = ({
           <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1 mb-5 max-w-md mx-auto">
             Bookmark any experiment to keep it here for quick access in the lab.
           </p>
-          <Button
+          <ShimmerButton
             type="button"
             onClick={() => navigate('/experiments')}
-            className="rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] text-xs font-semibold cursor-pointer"
+            shimmerColor="#60A5FA"
+            background="#15161A"
+            className="mx-auto h-10 px-5 text-xs font-semibold gap-1.5"
           >
             <span>Explore Experiments</span>
-            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-          </Button>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </ShimmerButton>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">

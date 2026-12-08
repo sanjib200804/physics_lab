@@ -1,10 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Bookmark, PlusCircle, Power, RotateCcw, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
+import { MagicCard } from '../../ui/magic-card';
 import { Badge } from '../../ui/badge';
 import { Input } from '../../ui/input';
 import { Button } from '../../ui/button';
+import { LabMeter } from '../shared/LabMeter';
+import { SupplyControl } from '../shared/SupplyControl';
+import { LED_SPECS, solveLEDForward } from '../shared/virtualLabPhysics';
 
 const LED_COLORS = [
   { key: 'Red', stroke: '#DC2626' },
@@ -43,6 +47,50 @@ export default function PlanckLEDExperimentPage({
   const [viTables, setViTables] = useState(createEmptyVITables);
   const [thresholdRows, setThresholdRows] = useState(createEmptyThresholdRows);
   const [maxPermissibleError, setMaxPermissibleError] = useState('');
+
+  // Virtual Lab state
+  const [activeLED, setActiveLED] = useState('Red');
+  const [supplyV, setSupplyV] = useState(0);
+  const [isSwitchOn, setIsSwitchOn] = useState(true);
+
+  const activeSpec = LED_SPECS[activeLED];
+  const labReading = useMemo(
+    () => solveLEDForward(supplyV, activeSpec.lambdaNm, isSwitchOn),
+    [supplyV, activeSpec.lambdaNm, isSwitchOn]
+  );
+
+  const handleRecordVI = () => {
+    setViTables((prev) => {
+      const rows = prev[activeLED];
+      const emptyIdx = rows.findIndex((r) => r.v === '' && r.i === '');
+      const targetIdx = emptyIdx !== -1 ? emptyIdx : rows.length - 1;
+      return {
+        ...prev,
+        [activeLED]: rows.map((r, i) =>
+          i === targetIdx
+            ? {
+                v: labReading.vDiode.toFixed(2),
+                i: labReading.currentMa.toFixed(2),
+              }
+            : r
+        ),
+      };
+    });
+  };
+
+  const handleRecordThreshold = () => {
+    setThresholdRows((prev) =>
+      prev.map((row) =>
+        row.color === activeLED
+          ? {
+              ...row,
+              lambdaNm: String(activeSpec.lambdaNm),
+              v0: labReading.vDiode.toFixed(2),
+            }
+          : row
+      )
+    );
+  };
 
   const handleVIChange = (color, rowIdx, field, value) => {
     setViTables((prev) => ({
@@ -365,6 +413,147 @@ export default function PlanckLEDExperimentPage({
           </ol>
         </CardContent>
       </Card>
+
+      {/* VIRTUAL LAB WORKBENCH */}
+      <MagicCard
+        gradientFrom="#3569FF"
+        gradientTo="#8055ED"
+        gradientColor="#3569FF"
+        gradientOpacity={0.07}
+        className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs"
+      >
+        <div className="p-4 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#3569FF] font-scientific-mono block">
+                VIRTUAL LAB WORKBENCH
+              </span>
+              <p className="text-xs text-[#77766F] dark:text-[#8E93A2] mt-0.5">
+                Adjust the 0–30 V DC supply and record live readings into the observation tables below.
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              variant={isSwitchOn ? 'default' : 'outline'}
+              onClick={() => setIsSwitchOn((prev) => !prev)}
+              className="rounded-full text-xs cursor-pointer"
+            >
+              <Power className="w-3.5 h-3.5 mr-1.5" />
+              <span>Switch: {isSwitchOn ? 'ON' : 'OFF'}</span>
+            </Button>
+          </div>
+
+          {/* LED Color Selector */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {LED_COLORS.map(({ key, stroke }) => {
+              const selected = activeLED === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setActiveLED(key)}
+                  className={`flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                    selected
+                      ? 'border-[#3569FF] bg-[#3569FF]/10 text-[#15161A] dark:text-white shadow-2xs'
+                      : 'border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white'
+                  }`}
+                >
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: stroke }}
+                  />
+                  <span>{key} ({LED_SPECS[key].lambdaNm} nm)</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            {/* Left: Supply Control + Live LED */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex items-center gap-4 p-3.5 rounded-xl border border-black/10 dark:border-white/10 bg-neutral-50/80 dark:bg-[#0D111A]">
+                {/* Glowing LED Indicator */}
+                <div className="relative flex items-center justify-center w-14 h-14 rounded-xl bg-white dark:bg-[#141926] border border-black/10 dark:border-white/10 shrink-0">
+                  <div
+                    className="w-6 h-6 rounded-full transition-all duration-150"
+                    style={{
+                      backgroundColor: activeSpec.color,
+                      opacity: 0.25 + labReading.brightness * 0.75,
+                      boxShadow:
+                        labReading.brightness > 0.05
+                          ? `0 0 ${10 + labReading.brightness * 22}px ${activeSpec.glow}`
+                          : 'none',
+                    }}
+                  />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-bold text-[#15161A] dark:text-white">
+                    {activeLED} LED
+                  </div>
+                  <div className="text-[11px] text-[#77766F] dark:text-[#8E93A2] font-scientific-mono mt-0.5">
+                    {labReading.currentMa > 0.2
+                      ? 'Conducting — emitting photons'
+                      : isSwitchOn
+                        ? 'Below threshold voltage (V₀)'
+                        : 'Circuit switch is OFF'}
+                  </div>
+                </div>
+              </div>
+
+              <SupplyControl
+                label="Variable DC Power Supply (0–30 V)"
+                value={supplyV}
+                min={0}
+                max={30}
+                step={0.05}
+                fineStep={0.1}
+                disabled={!isSwitchOn}
+                onChange={setSupplyV}
+              />
+            </div>
+
+            {/* Right: Live Digital Meters & Record Actions */}
+            <div className="lg:col-span-5 space-y-3">
+              <div className="grid grid-cols-2 gap-3">
+                <LabMeter
+                  label="Voltmeter (V)"
+                  value={labReading.vDiode.toFixed(2)}
+                  unit="V"
+                  accent="#3569FF"
+                />
+                <LabMeter
+                  label="Milliammeter"
+                  value={labReading.currentMa.toFixed(2)}
+                  unit="mA"
+                  accent={activeSpec.color}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  onClick={handleRecordVI}
+                  className="h-10 rounded-xl bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] text-xs font-semibold cursor-pointer"
+                >
+                  <PlusCircle className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Record V-I (Table a)</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleRecordThreshold}
+                  className="h-10 rounded-xl text-xs font-semibold cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5 text-[#8055ED]" />
+                  <span>Set as V₀ (Table b)</span>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </MagicCard>
 
       {/* OBSERVATION TABLE */}
       <Card className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs">

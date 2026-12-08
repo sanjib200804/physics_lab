@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { Button } from '../ui/button';
+import { ShimmerButton } from '../ui/shimmer-button';
 
 export const ContactPage = () => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -105,13 +106,15 @@ export const ContactPage = () => {
                 <p className="text-xs text-rose-500 font-medium">{error}</p>
               )}
 
-              <Button
+              <ShimmerButton
                 type="submit"
-                className="w-full h-10 rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] font-semibold text-xs cursor-pointer"
+                shimmerColor="#60A5FA"
+                background="#15161A"
+                className="w-full h-10 text-xs font-semibold gap-1.5"
               >
-                <Send className="w-3.5 h-3.5 mr-1.5" />
+                <Send className="w-3.5 h-3.5" />
                 <span>Send Message</span>
-              </Button>
+              </ShimmerButton>
             </form>
           )}
         </CardContent>
