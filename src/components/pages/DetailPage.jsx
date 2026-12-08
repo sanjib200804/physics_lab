@@ -11,9 +11,12 @@ import {
 } from 'lucide-react';
 import { EXPERIMENTS_DATA } from '../../data/experimentsData';
 import { TableOfContents } from '../detail/TableOfContents';
+import { MobileSectionNav } from '../detail/MobileSectionNav';
 import { InteractiveSetupDiagram } from '../detail/InteractiveSetupDiagram';
 import { InteractiveObservationTable } from '../detail/InteractiveObservationTable';
 import { ExperimentCard } from '../library/ExperimentCard';
+import PNJunctionExperimentPage from '../experiments/pn-junction/PNJunctionExperimentPage';
+import PlanckLEDExperimentPage from '../experiments/planck-led/PlanckLEDExperimentPage';
 
 export const DetailPage = ({
   bookmarks = [],
@@ -79,6 +82,26 @@ export const DetailPage = ({
 
   const related = EXPERIMENTS_DATA.filter((e) => e.id !== experiment.id).slice(0, 3);
   const isSaved = bookmarks.includes(experiment.id);
+
+  // Route Experiment 17 directly to dedicated world-class interactive digital laboratory
+  if (slug === 'pn-junction-diode' || slug === '17') {
+    return (
+      <PNJunctionExperimentPage
+        bookmarks={bookmarks}
+        onToggleBookmark={onToggleBookmark}
+      />
+    );
+  }
+
+  // Route Experiment 10 directly to dedicated Planck LED digital laboratory
+  if (slug === 'planck-constant-led' || slug === '10') {
+    return (
+      <PlanckLEDExperimentPage
+        bookmarks={bookmarks}
+        onToggleBookmark={onToggleBookmark}
+      />
+    );
+  }
 
   return (
     <div className="pt-20 pb-14 min-h-screen">
@@ -162,6 +185,13 @@ export const DetailPage = ({
           </div>
         </div>
 
+        {/* Mobile Compact Section Navigator */}
+        <MobileSectionNav
+          sections={sections}
+          activeSection={activeSection}
+          onNavigateSection={navigateToSection}
+        />
+
         {/* Notebook Main Grid: Reading Column (8 cols) + Sticky TOC (4 cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           
@@ -171,7 +201,7 @@ export const DetailPage = ({
             {/* Section 1: Visual Banner & 3 Metric Cards */}
             <section id="overview" className="scroll-mt-32 space-y-6">
               {/* Wide Apparatus Visual Banner (matching reference sheet top right) */}
-              <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden shadow-sm bg-slate-900 border border-black/10 dark:border-white/10">
+              <div className="relative h-48 sm:h-64 lg:h-80 rounded-3xl overflow-hidden shadow-sm bg-slate-900 border border-black/10 dark:border-white/10">
                 <img
                   src={experiment.image}
                   alt={experiment.title}

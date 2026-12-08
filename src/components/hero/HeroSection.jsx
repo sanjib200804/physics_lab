@@ -1,15 +1,17 @@
-import { useEffect, useRef } from 'react';
-import { ArrowRight, Compass, Eye, Zap, Magnet, Activity, Atom, ArrowDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ArrowDown } from 'lucide-react';
+import Galaxy from '../Galaxy';
+import TextType from '../TextType';
+import { Button } from '../ui/button';
 import { PendulumOrbitalCanvas } from './PendulumOrbitalCanvas';
-import { createHeroTimeline } from '../../animations/heroTimeline';
+import { setupResponsiveHero } from '../../animations/responsive/responsiveAnimationManager';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 export const HeroSection = ({
   onExploreExperiments,
-  onDiscoverPhysics,
-  onSelectTopic,
 }) => {
   const containerRef = useRef(null);
+  const eyebrowRef = useRef(null);
   const headlineLine1Ref = useRef(null);
   const headlineLine2Ref = useRef(null);
   const subtitleRef = useRef(null);
@@ -18,54 +20,81 @@ export const HeroSection = ({
   const pendulumSceneRef = useRef(null);
 
   const prefersReducedMotion = useReducedMotion();
+  const [isDark, setIsDark] = useState(() =>
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark')
+  );
 
   useEffect(() => {
+    const root = document.documentElement;
+    const syncTheme = () => setIsDark(root.classList.contains('dark'));
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const elements = {
-      atmosphere: null,
-      scientificPaths: [],
-      pendulumScene: pendulumSceneRef.current,
+      eyebrow: eyebrowRef.current,
       headlineLines: [headlineLine1Ref.current, headlineLine2Ref.current].filter(Boolean),
       subtitle: subtitleRef.current,
       ctaButtons: ctaButtonsRef.current?.children ? Array.from(ctaButtonsRef.current.children) : [],
-      annotations: [],
+      pendulumScene: pendulumSceneRef.current,
       scrollIndicator: scrollIndicatorRef.current,
+      topicCards: [],
     };
 
-    const tl = createHeroTimeline(elements, prefersReducedMotion);
+    const mm = setupResponsiveHero(elements, container);
 
     return () => {
-      tl.kill();
+      mm?.revert();
     };
   }, [prefersReducedMotion]);
 
-  const categories = [
-    { id: 'mechanics', name: 'Mechanics', icon: Compass },
-    { id: 'optics', name: 'Optics', icon: Eye },
-    { id: 'electricity', name: 'Electricity', icon: Zap },
-    { id: 'magnetism', name: 'Magnetism', icon: Magnet },
-    { id: 'waves', name: 'Waves', icon: Activity },
-    { id: 'modern-physics', name: 'Modern Physics', icon: Atom },
-  ];
-
-  const handleScrollDown = () => {
-    const el = document.getElementById('featured-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleScrollToExperiments = () => {
+    const el = document.getElementById('experiments-section');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    } else if (onExploreExperiments) {
+      onExploreExperiments();
+    }
   };
 
   return (
     <section
       ref={containerRef}
-      className="relative pt-24 pb-6 lg:pt-28 lg:pb-8 flex flex-col overflow-hidden bg-scientific-grid"
+      className="relative pt-24 pb-8 sm:pt-28 sm:pb-12 lg:pt-32 lg:pb-16 lg:min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden bg-white dark:bg-[#0D111A]"
     >
+      {/* Interactive WebGL Galaxy Background */}
+      <div className="absolute inset-0 z-0 pointer-events-none" aria-hidden="true">
+        <Galaxy
+          transparent
+          lightMode={!isDark}
+          starColors={isDark ? ['#4D7DFF', '#9B75FF', '#F3F0E8'] : ['#3569FF', '#8055ED', '#15161A']}
+          density={0.9}
+          starSpeed={0.45}
+          speed={0.85}
+          glowIntensity={isDark ? 0.35 : 0.25}
+          twinkleIntensity={0.35}
+          rotationSpeed={0.08}
+          repulsionStrength={1.6}
+          opacity={isDark ? 0.75 : 0.45}
+          disableAnimation={prefersReducedMotion}
+        />
+      </div>
+
       {/* Main Editorial Hero Grid */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Editorial Text Column (7 cols) */}
           <div className="lg:col-span-7 flex flex-col justify-center text-left z-10">
             
             {/* Small Editorial Eyebrow (matching reference: EXPLORE • LEARN • DISCOVER) */}
-            <div className="flex items-center gap-2 mb-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#77766F] dark:text-[#8E93A2] font-scientific-mono">
+            <div ref={eyebrowRef} className="flex items-center gap-2 mb-3.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#77766F] dark:text-[#8E93A2] font-scientific-mono">
               <span>EXPLORE</span>
               <span>•</span>
               <span>LEARN</span>
@@ -73,19 +102,35 @@ export const HeroSection = ({
               <span>DISCOVER</span>
             </div>
 
-            {/* Editorial Headline with Blue and Violet Accents */}
-            <div className="space-y-1 mb-4">
+            {/* Editorial Headline with Looping TextType Animation */}
+            <div className="space-y-1.5 mb-4">
               <h1
                 ref={headlineLine1Ref}
-                className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#15161A] dark:text-white leading-[1.04]"
+                className="text-[clamp(1.75rem,6.5vw,3.75rem)] font-extrabold tracking-tight text-[#15161A] dark:text-white leading-[1.06]"
               >
-                Physics Is Not Just
+                Real Physics Labs.
               </h1>
               <h1
                 ref={headlineLine2Ref}
-                className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-[#15161A] dark:text-white leading-[1.04]"
+                className="text-[clamp(1.5rem,5.8vw,3.35rem)] font-extrabold tracking-tight leading-[1.1] whitespace-nowrap min-h-[1.15em]"
               >
-                a Subject. It's <span className="text-[#3569FF]">How</span> <span className="text-[#8055ED]">the World Works.</span>
+                <TextType
+                  text={[
+                    'Record Live Readings.',
+                    'Plot Instant Graphs.',
+                    'Calculate Real Results.',
+                  ]}
+                  as="span"
+                  typingSpeed={55}
+                  deletingSpeed={30}
+                  pauseDuration={1800}
+                  loop={true}
+                  showCursor={true}
+                  cursorStyle="bar"
+                  cursorColor="#3569FF"
+                  textColors={['#3569FF', '#8055ED', '#3569FF']}
+                  typeEffect="fade"
+                />
               </h1>
             </div>
 
@@ -97,27 +142,19 @@ export const HeroSection = ({
               Explore practical experiments, understand scientific principles, and turn classroom theory into real discoveries.
             </p>
 
-            {/* Action Buttons: Primary (black pill) & Secondary (ivory pill with fine border) */}
+            {/* Primary Action Button */}
             <div
               ref={ctaButtonsRef}
-              className="flex flex-wrap items-center gap-4 mb-4"
+              className="flex flex-wrap items-center gap-3 mb-5"
             >
-              <button
+              <Button
                 type="button"
-                onClick={onExploreExperiments}
-                className="px-7 py-3.5 rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] font-semibold text-xs sm:text-sm shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 flex items-center gap-2.5 group cursor-pointer"
+                onClick={handleScrollToExperiments}
+                className="h-11 px-6 rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] font-semibold text-xs sm:text-sm shadow-sm transition-all duration-200 flex items-center gap-2 group cursor-pointer"
               >
                 <span>Explore Experiments</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onDiscoverPhysics}
-                className="px-6 py-3.5 rounded-full bg-white dark:bg-[#141926] hover:bg-neutral-50 dark:hover:bg-[#1D2436] text-[#15161A] dark:text-white font-semibold text-xs sm:text-sm border border-black/10 dark:border-white/10 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 cursor-pointer shadow-2xs"
-              >
-                <span>Discover Physics</span>
-              </button>
+              </Button>
             </div>
 
             {/* Scroll Indicator */}
@@ -127,11 +164,11 @@ export const HeroSection = ({
             >
               <button
                 type="button"
-                onClick={handleScrollDown}
+                onClick={handleScrollToExperiments}
                 className="inline-flex items-center gap-2 text-xs text-[#77766F] dark:text-[#8E93A2] hover:text-[#15161A] dark:hover:text-white transition-colors cursor-pointer font-scientific-mono"
               >
                 <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
-                <span>Scroll to explore</span>
+                <span>Scroll to experiments</span>
               </button>
             </div>
 
@@ -147,30 +184,6 @@ export const HeroSection = ({
             </div>
           </div>
 
-        </div>
-      </div>
-
-      {/* Topic Strip (6 distinct squircle cards matching reference image) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-6 lg:mt-8">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          {categories.map((cat) => {
-            const IconComponent = cat.icon;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => onSelectTopic(cat.id)}
-                className="bg-white dark:bg-[#141926] p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-black/10 dark:border-white/10 shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-200 flex flex-col items-center justify-center gap-2 group cursor-pointer text-center"
-              >
-                <div className="w-10 h-10 rounded-2xl bg-[#3569FF]/10 flex items-center justify-center text-[#3569FF] group-hover:scale-110 transition-transform">
-                  <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
-                </div>
-                <span className="text-xs sm:text-sm font-bold text-[#15161A] dark:text-white group-hover:text-[#3569FF] transition-colors">
-                  {cat.name}
-                </span>
-              </button>
-            );
-          })}
         </div>
       </div>
 

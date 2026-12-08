@@ -26,7 +26,7 @@ export const GlassDialog = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -37,15 +37,15 @@ export const GlassDialog = ({
             aria-hidden="true"
           />
 
-          {/* Modal Content */}
+          {/* Modal / Bottom Sheet Content */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 10 }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ opacity: 0, y: 50, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
             role="dialog"
             aria-modal="true"
-            className={`relative w-full ${maxWidth} glass-dialog rounded-3xl p-6 sm:p-8 z-10 max-h-[90vh] overflow-y-auto ${className}`}
+            className={`relative w-full ${maxWidth} glass-dialog rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 z-10 max-h-[88vh] overflow-y-auto ${className}`}
           >
             <div className="flex items-start justify-between mb-4 border-b border-black/5 dark:border-white/10 pb-4">
               <div>

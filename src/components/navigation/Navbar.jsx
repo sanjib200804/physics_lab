@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Search,
   Bookmark,
@@ -32,6 +33,27 @@ export const Navbar = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Lock body scroll and handle escape key when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
   const [prevPath, setPrevPath] = useState(location.pathname);
   if (prevPath !== location.pathname) {
     setPrevPath(location.pathname);
@@ -40,7 +62,6 @@ export const Navbar = ({
 
   const navLinks = [
     { to: '/', label: 'Home' },
-    { to: '/about', label: 'About' },
     { to: '/experiments', label: 'Experiments' },
     { to: '/topics', label: 'Topics' },
     { to: '/resources', label: 'Resources' },
@@ -58,7 +79,7 @@ export const Navbar = ({
             className="flex items-center gap-2.5 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3569FF] rounded-lg cursor-pointer"
           >
             <div className="w-9 h-9 rounded-xl bg-[#15161A] dark:bg-white p-0.5 shadow-sm group-hover:scale-105 transition-transform duration-200">
-              <div className="w-full h-full bg-[#F3F0E8] dark:bg-[#141926] rounded-[10px] flex items-center justify-center">
+              <div className="w-full h-full bg-white dark:bg-[#141926] rounded-[10px] flex items-center justify-center">
                 <Atom className="w-5 h-5 text-[#15161A] dark:text-white group-hover:rotate-45 transition-transform duration-500" />
               </div>
             </div>
@@ -160,52 +181,64 @@ export const Navbar = ({
       </GlassNav>
 
       {/* Mobile Drawer Navigation */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#15161A]/60 backdrop-blur-sm"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="fixed top-24 left-4 right-4 bg-white dark:bg-[#141926] rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/10 max-h-[80vh] overflow-y-auto">
-            <div className="flex flex-col space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#77766F] mb-2 font-scientific-mono">
-                Navigation
-              </p>
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === '/'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
-                      isActive
-                        ? 'bg-[#15161A] text-white font-semibold shadow-sm'
-                        : 'text-[#15161A] dark:text-white hover:bg-black/5 dark:hover:bg-white/5'
-                    }`
-                  }
-                >
-                  <span>{link.label}</span>
-                  <ArrowRight className="w-4 h-4 opacity-70" />
-                </NavLink>
-              ))}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-[#15161A]/60 backdrop-blur-sm"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -16, scale: 0.98 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed top-24 left-4 right-4 bg-white dark:bg-[#141926] rounded-3xl p-6 shadow-2xl border border-black/10 dark:border-white/10 max-h-[80vh] overflow-y-auto"
+            >
+              <div className="flex flex-col space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#77766F] mb-2 font-scientific-mono">
+                  Navigation
+                </p>
+                {navLinks.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.to === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
+                        isActive
+                          ? 'bg-[#15161A] text-white font-semibold shadow-sm'
+                          : 'text-[#15161A] dark:text-white hover:bg-black/5 dark:hover:bg-white/5'
+                      }`
+                    }
+                  >
+                    <span>{link.label}</span>
+                    <ArrowRight className="w-4 h-4 opacity-70" />
+                  </NavLink>
+                ))}
 
-              <div className="pt-4 mt-2 border-t border-black/5 dark:border-white/10 flex flex-col gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigate('/experiments');
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full py-3 rounded-full bg-[#15161A] dark:bg-white text-white dark:text-[#15161A] font-semibold text-center text-sm shadow-sm cursor-pointer"
-                >
-                  Explore Experiment Library
-                </button>
+                <div className="pt-4 mt-2 border-t border-black/5 dark:border-white/10 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate('/experiments');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="w-full py-3 rounded-full bg-[#15161A] dark:bg-white text-white dark:text-[#15161A] font-semibold text-center text-sm shadow-sm cursor-pointer"
+                  >
+                    Explore Experiment Library
+                  </button>
+                </div>
               </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
     </>
   );
 };

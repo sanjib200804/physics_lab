@@ -1,233 +1,153 @@
-import { useState, useMemo } from 'react';
-import { Search, Copy, Check, ArrowRight, BookOpen } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, BookOpen, Check, Copy, Search } from 'lucide-react';
 import { RESOURCE_GUIDES } from '../../data/experimentsData';
+import { Button } from '../ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Input } from '../ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 
 export const ResourcesPage = () => {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
-  const [copiedFormula, setCopiedFormula] = useState(null);
-  const [selectedGuideId, setSelectedGuideId] = useState('formula-sheets');
-
-  const categories = ['All', 'Formula Sheets', 'Practical Guide', 'Glossary', 'Notes', 'Safety', 'Units'];
+  const [copiedValue, setCopiedValue] = useState(null);
 
   const filteredGuides = useMemo(() => {
-    return RESOURCE_GUIDES.filter((guide) => {
-      if (selectedCategory !== 'All' && guide.title !== selectedCategory && guide.category !== selectedCategory) {
-        return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        return (
-          guide.title.toLowerCase().includes(q) ||
-          guide.subtitle.toLowerCase().includes(q) ||
-          guide.category.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [selectedCategory, searchQuery]);
-
-  const activeGuide = useMemo(() => {
-    return RESOURCE_GUIDES.find((g) => g.id === selectedGuideId) || RESOURCE_GUIDES[0];
-  }, [selectedGuideId]);
+    if (!searchQuery.trim()) return RESOURCE_GUIDES;
+    const q = searchQuery.toLowerCase();
+    return RESOURCE_GUIDES.map((guide) => ({
+      ...guide,
+      items: (guide.items || []).filter(
+        (item) =>
+          item.label?.toLowerCase().includes(q) ||
+          item.value?.toLowerCase().includes(q)
+      ),
+    })).filter(
+      (guide) =>
+        guide.title?.toLowerCase().includes(q) ||
+        (guide.items && guide.items.length > 0)
+    );
+  }, [searchQuery]);
 
   const handleCopy = (val) => {
     navigator.clipboard.writeText(val);
-    setCopiedFormula(val);
-    setTimeout(() => setCopiedFormula(null), 2000);
+    setCopiedValue(val);
+    setTimeout(() => setCopiedValue(null), 1800);
   };
 
   return (
-    <div className="pt-20 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
-      
-      {/* Editorial Header (matching reference sheet: Learning Resources) */}
-      <div className="mb-8 text-left">
-        <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#77766F] font-scientific-mono mb-2">
-          <span className="w-5 h-px bg-[#77766F]" />
-          <span>FACILITY & RESOURCES</span>
+    <div className="pt-28 pb-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-4rem)]">
+      {/* Compact SaaS Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#3569FF] font-scientific-mono block mb-1.5">
+            Reference
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#15161A] dark:text-white tracking-tight">
+            Resources
+          </h1>
+          <p className="text-sm text-[#77766F] dark:text-[#8E93A2] mt-1">
+            Formulas, constants, and quick-copy laboratory references.
+          </p>
         </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#15161A] dark:text-white font-sans tracking-tight">
-          Learning Resources
-        </h1>
-        <p className="text-sm sm:text-base text-[#77766F] dark:text-[#8E93A2] mt-1.5 max-w-2xl">
-          Everything you need to write better practicals and understand physics concepts.
-        </p>
-      </div>
 
-      {/* Search Input Bar */}
-      <div className="mb-6 relative max-w-xl">
-        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[#77766F]" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search resources, constants, definitions..."
-          className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white dark:bg-[#141926] text-sm text-[#15161A] dark:text-white placeholder-[#77766F] focus:outline-none focus:ring-2 focus:ring-[#3569FF] border border-black/10 dark:border-white/10 shadow-2xs"
-        />
-      </div>
-
-      {/* Category Chips (matching reference sheet: All active in blue, others rounded) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-10 no-scrollbar">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === cat
-                ? 'bg-[#3569FF] text-white shadow-sm'
-                : 'bg-white dark:bg-[#141926] border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
-      </div>
-
-      {/* Grid of Resource Cards with Realistic Covers (matching reference middle right) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        {filteredGuides.map((guide) => (
-          <div
-            key={guide.id}
-            onClick={() => setSelectedGuideId(guide.id)}
-            className={`tactile-card rounded-3xl overflow-hidden cursor-pointer flex flex-col justify-between group ${
-              selectedGuideId === guide.id ? 'ring-2 ring-[#3569FF]' : ''
-            }`}
-          >
-            {/* Visual Cover Frame */}
-            <div className="relative h-44 overflow-hidden bg-slate-900">
-              <img
-                src={guide.image}
-                alt={guide.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-              />
-              <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-                <span className="text-xl sm:text-2xl font-extrabold text-white tracking-widest font-scientific-mono">
-                  {guide.coverText}
-                </span>
-              </div>
-              <div className="absolute top-3 left-3">
-                <span className="text-[10px] uppercase font-bold font-scientific-mono px-2.5 py-0.5 rounded-full bg-black/60 text-white backdrop-blur-md">
-                  {guide.category}
-                </span>
-              </div>
-            </div>
-
-            {/* Card Body */}
-            <div className="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 className="text-base font-bold text-[#15161A] dark:text-white font-sans mb-1.5 group-hover:text-[#3569FF] transition-colors">
-                  {guide.title}
-                </h3>
-                <p className="text-xs text-[#77766F] dark:text-[#8E93A2] leading-relaxed line-clamp-2">
-                  {guide.subtitle}
-                </p>
-              </div>
-
-              <div className="pt-3 mt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs text-[#3569FF] font-semibold">
-                <span>View Details</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Selected Resource Detail Display */}
-      {activeGuide && (
-        <div className="tactile-card rounded-3xl p-6 sm:p-10 space-y-8">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#3569FF] font-scientific-mono mb-2">
-              <BookOpen className="w-4 h-4" />
-              <span>ACTIVE REFERENCE MODULE</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#15161A] dark:text-white font-sans">
-              {activeGuide.title}
-            </h2>
-            <p className="text-sm text-[#77766F] dark:text-[#8E93A2] mt-1">
-              {activeGuide.subtitle}
-            </p>
-          </div>
-
-          {/* If Sections (e.g. Formula Sheets or Units) */}
-          {activeGuide.sections && (
-            <div className="space-y-6">
-              {activeGuide.sections.map((section, idx) => (
-                <div key={idx} className="space-y-3">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#15161A] dark:text-white font-scientific-mono">
-                    {section.title}
-                  </h3>
-
-                  {section.items && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {section.items.map((item, i) => (
-                        <div
-                          key={i}
-                          className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 flex items-center justify-between gap-3 text-xs"
-                        >
-                          <div>
-                            <span className="font-semibold text-[#15161A] dark:text-white block">
-                              {item.name}
-                            </span>
-                            <span className="font-scientific-mono text-[#3569FF] font-bold">
-                              {item.value || item.unit}
-                            </span>
-                            {item.def && (
-                              <p className="text-[11px] text-[#77766F] mt-0.5">{item.def}</p>
-                            )}
-                          </div>
-                          {item.value && (
-                            <button
-                              type="button"
-                              onClick={() => handleCopy(item.value)}
-                              className="p-2 rounded-xl hover:bg-black/10 dark:hover:bg-white/10 text-[#77766F] cursor-pointer"
-                              title="Copy constant"
-                            >
-                              {copiedFormula === item.value ? (
-                                <Check className="w-4 h-4 text-emerald-500" />
-                              ) : (
-                                <Copy className="w-4 h-4" />
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {section.guidelines && (
-                    <div className="space-y-2">
-                      {section.guidelines.map((g, i) => (
-                        <div key={i} className="p-3.5 rounded-xl bg-black/5 dark:bg-white/5 text-xs text-[#15161A] dark:text-[#F3F0E8]">
-                          {g}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* If Glossary */}
-          {activeGuide.terms && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {activeGuide.terms.map((term, i) => (
-                <div key={i} className="p-5 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 space-y-1">
-                  <h4 className="text-sm font-bold text-[#15161A] dark:text-white font-sans">
-                    {term.term}
-                  </h4>
-                  <p className="text-xs text-[#77766F] dark:text-[#8E93A2] leading-relaxed">
-                    {term.def}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#77766F]" />
+          <Input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search formulas or constants..."
+            className="pl-9 rounded-full bg-white dark:bg-[#141926] border-black/10 dark:border-white/10"
+          />
         </div>
+      </div>
+
+      {/* Resources Tabs or Clean Empty State */}
+      {filteredGuides.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-12 text-center">
+          <BookOpen className="w-8 h-8 text-[#3569FF] mx-auto mb-3 opacity-80" />
+          <h2 className="text-base font-bold text-[#15161A] dark:text-white">
+            No resources available yet
+          </h2>
+          <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1 max-w-md mx-auto">
+            {searchQuery
+              ? 'No reference items match your search.'
+              : 'Add your real resource guides to src/data/experimentsData.js to display them here.'}
+          </p>
+        </div>
+      ) : (
+        <Tabs defaultValue={filteredGuides[0].id} className="w-full">
+          <TabsList className="mb-6 flex-wrap h-auto gap-1 bg-neutral-100 dark:bg-[#141926] p-1 rounded-xl">
+            {filteredGuides.map((guide) => (
+              <TabsTrigger key={guide.id} value={guide.id} className="rounded-lg text-xs cursor-pointer">
+                {guide.title}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+
+          {filteredGuides.map((guide) => (
+            <TabsContent key={guide.id} value={guide.id}>
+              <Card className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs">
+                <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <CardTitle className="text-lg font-bold text-[#15161A] dark:text-white">
+                      {guide.title}
+                    </CardTitle>
+                    {guide.subtitle && (
+                      <p className="text-xs text-[#77766F] dark:text-[#8E93A2] mt-0.5">
+                        {guide.subtitle}
+                      </p>
+                    )}
+                  </div>
+                  {guide.slug && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/experiments/${guide.slug}`)}
+                      className="rounded-full text-xs self-start sm:self-auto cursor-pointer shrink-0"
+                    >
+                      <span>Open Experiment</span>
+                      <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                    </Button>
+                  )}
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {(guide.items || []).map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between gap-4 px-4 py-3 rounded-xl bg-neutral-50 dark:bg-white/5 border border-black/5 dark:border-white/10"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-xs font-semibold text-[#15161A] dark:text-white block">
+                          {item.label}
+                        </span>
+                        <code className="text-xs font-scientific-mono text-[#3569FF] break-all">
+                          {item.value}
+                        </code>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(item.value)}
+                        aria-label={`Copy ${item.label}`}
+                        className="p-2 rounded-lg border border-black/10 dark:border-white/10 text-[#77766F] hover:text-[#15161A] dark:hover:text-white transition-colors shrink-0 cursor-pointer"
+                      >
+                        {copiedValue === item.value ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          ))}
+        </Tabs>
       )}
-
     </div>
   );
 };

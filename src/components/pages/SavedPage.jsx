@@ -1,91 +1,152 @@
 import { useNavigate } from 'react-router-dom';
-import { Bookmark, Trash2, ArrowRight } from 'lucide-react';
+import { ArrowRight, Bookmark, Trash2 } from 'lucide-react';
 import { EXPERIMENTS_DATA } from '../../data/experimentsData';
-import { ExperimentCard } from '../library/ExperimentCard';
+import { MagicCard } from '../ui/magic-card';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 
 export const SavedPage = ({
   bookmarks = [],
   onToggleBookmark,
   onClearAllBookmarks,
-  onQuickView,
 }) => {
   const navigate = useNavigate();
-
   const savedExperiments = EXPERIMENTS_DATA.filter((e) => bookmarks.includes(e.id));
 
   return (
-    <div className="pt-20 pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen">
-      
-      {/* Editorial Header (matching reference sheet bottom middle) */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-black/5 dark:border-white/10">
+    <div className="pt-20 sm:pt-28 pb-10 sm:pb-16 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 min-h-[calc(100vh-4rem)]">
+      {/* Compact SaaS Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div>
-          <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-[#77766F] font-scientific-mono mb-2">
-            <span className="w-5 h-px bg-[#77766F]" />
-            <span>SAVED PRACTICALS</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#3569FF] font-scientific-mono block mb-1.5">
+            Bookmarks
+          </span>
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#15161A] dark:text-white tracking-tight">
+              Saved
+            </h1>
+            <Badge
+              variant="outline"
+              className="rounded-full px-2.5 py-0.5 text-xs font-scientific-mono text-[#77766F] dark:text-[#8E93A2]"
+            >
+              {savedExperiments.length}
+            </Badge>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#15161A] dark:text-white font-sans tracking-tight">
-            Saved Experiments
-          </h1>
-          <p className="text-sm sm:text-base text-[#77766F] dark:text-[#8E93A2] mt-1.5">
-            Your bookmarked experiments will appear here.
+          <p className="text-sm text-[#77766F] dark:text-[#8E93A2] mt-1">
+            Quick access to your bookmarked experiments.
           </p>
         </div>
 
         {savedExperiments.length > 0 && (
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="sm"
             onClick={onClearAllBookmarks}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/40 hover:bg-rose-100 transition-colors cursor-pointer self-start sm:self-auto"
+            className="rounded-full text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/40 hover:bg-rose-50 dark:hover:bg-rose-950/30 self-start sm:self-auto cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            <Trash2 className="w-3.5 h-3.5 mr-1.5" />
             <span>Clear All</span>
-          </button>
+          </Button>
         )}
       </div>
 
-      {/* Bookmarks Grid / Empty State */}
+      {/* Saved Grid or Clean Empty State */}
       {savedExperiments.length === 0 ? (
-        <div className="text-center py-20 bg-white dark:bg-[#141926] rounded-3xl p-8 border border-black/10 dark:border-white/10 shadow-sm max-w-2xl mx-auto">
-          <div className="w-14 h-14 rounded-2xl bg-black/5 dark:bg-white/5 text-[#77766F] flex items-center justify-center mx-auto mb-4">
-            <Bookmark className="w-7 h-7" />
-          </div>
-          <h3 className="text-xl font-bold text-[#15161A] dark:text-white mb-2">
-            No Saved Experiments Yet
-          </h3>
-          <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] max-w-md mx-auto mb-6 leading-relaxed">
-            As you explore practicals across mechanics, optics, electricity, and wave dynamics, click the bookmark icon to collect them here for quick revision.
+        <div className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-10 sm:p-12 text-center">
+          <Bookmark className="w-8 h-8 text-[#3569FF] mx-auto mb-3 opacity-80" />
+          <h2 className="text-base font-bold text-[#15161A] dark:text-white">
+            No saved experiments yet
+          </h2>
+          <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1 mb-5 max-w-md mx-auto">
+            Bookmark any experiment to keep it here for quick access in the lab.
           </p>
-          <button
+          <Button
             type="button"
             onClick={() => navigate('/experiments')}
-            className="px-6 py-3 rounded-full bg-[#15161A] dark:bg-white text-white dark:text-[#15161A] text-xs font-semibold flex items-center gap-2 mx-auto cursor-pointer shadow-sm hover:opacity-90"
+            className="rounded-full bg-[#15161A] hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-[#15161A] text-xs font-semibold cursor-pointer"
           >
             <span>Explore Experiments</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+          </Button>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {savedExperiments.map((exp) => (
-              <ExperimentCard
-                key={exp.id}
-                experiment={exp}
-                variant="editorial"
-                isBookmarked={true}
-                onToggleBookmark={onToggleBookmark}
-                onSelect={(slug) => navigate(`/experiments/${slug}`)}
-                onQuickView={onQuickView}
-              />
-            ))}
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {savedExperiments.map((exp) => {
+            const targetSlug = exp.slug || exp.id;
+            const formulaPreview = exp.formulas?.[0]?.equation;
 
-          <div className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-black/5 dark:border-white/10 text-xs text-[#77766F] font-scientific-mono text-center">
-            Note: Bookmarks are stored securely in your browser's local storage and persist across page refreshes.
-          </div>
+            return (
+              <MagicCard
+                key={exp.id}
+                gradientFrom="#3569FF"
+                gradientTo="#8055ED"
+                gradientColor="#3569FF"
+                gradientOpacity={0.08}
+                className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer"
+              >
+                <div
+                  onClick={() => navigate(`/experiments/${targetSlug}`)}
+                  className="p-6 flex flex-col justify-between h-full gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      {exp.topicLabel && (
+                        <Badge
+                          variant="secondary"
+                          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#3569FF]/10 text-[#3569FF] border border-[#3569FF]/20"
+                        >
+                          {exp.topicLabel}
+                        </Badge>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleBookmark?.(exp.id);
+                        }}
+                        aria-label={`Remove ${exp.title} from saved`}
+                        className="p-2 rounded-full border bg-[#3569FF] text-white border-[#3569FF] cursor-pointer"
+                      >
+                        <Bookmark className="w-3.5 h-3.5 fill-current" />
+                      </button>
+                    </div>
+
+                    <div>
+                      <h2 className="text-lg font-bold text-[#15161A] dark:text-white tracking-tight">
+                        {exp.title}
+                      </h2>
+                      {(exp.tagline || exp.aim) && (
+                        <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1 line-clamp-2">
+                          {exp.tagline || exp.aim}
+                        </p>
+                      )}
+                    </div>
+
+                    {formulaPreview && (
+                      <div className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-white/5 border border-black/5 dark:border-white/10 font-scientific-mono text-xs text-[#15161A] dark:text-neutral-200 truncate">
+                        {formulaPreview}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs">
+                    <span className="text-[#77766F] dark:text-[#8E93A2] font-scientific-mono">
+                      {exp.topicLabel}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#15161A] dark:text-white">
+                      <span>Open Experiment</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#3569FF]" />
+                    </span>
+                  </div>
+                </div>
+              </MagicCard>
+            );
+          })}
         </div>
       )}
-
     </div>
   );
 };

@@ -10,7 +10,6 @@ import { QuickViewModal } from './components/library/QuickViewModal';
 
 // Pages
 import { HomePage } from './components/pages/HomePage';
-import { AboutPage } from './components/pages/AboutPage';
 import { LibraryPage } from './components/pages/LibraryPage';
 import { DetailPage } from './components/pages/DetailPage';
 import { TopicsPage } from './components/pages/TopicsPage';
@@ -21,6 +20,8 @@ import { ContactPage } from './components/pages/ContactPage';
 import { ComponentsPage } from './components/pages/ComponentsPage';
 import { NotFoundPage } from './components/pages/NotFoundPage';
 import { MobileBottomNav } from './components/navigation/MobileBottomNav';
+import PNJunctionExperimentPage from './components/experiments/pn-junction/PNJunctionExperimentPage';
+import PlanckLEDExperimentPage from './components/experiments/planck-led/PlanckLEDExperimentPage';
 
 // Scroll restoration component
 function ScrollToTop() {
@@ -44,7 +45,7 @@ function MainLayout() {
   const [quickViewExperiment, setQuickViewExperiment] = useState(null);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F3F0E8] dark:bg-[#0D111A] text-[#15161A] dark:text-[#F3F0E8] transition-colors duration-300">
+    <div className="min-h-screen flex flex-col bg-white dark:bg-[#0D111A] text-[#15161A] dark:text-[#F3F0E8] transition-colors duration-300">
       <ScrollToTop />
 
       {/* Floating Glass Navigation */}
@@ -68,7 +69,6 @@ function MainLayout() {
               />
             }
           />
-          <Route path="/about" element={<AboutPage />} />
           <Route
             path="/experiments"
             element={
@@ -76,6 +76,42 @@ function MainLayout() {
                 bookmarks={bookmarks}
                 onToggleBookmark={toggleBookmark}
                 onQuickView={(exp) => setQuickViewExperiment(exp)}
+              />
+            }
+          />
+          <Route
+            path="/experiments/pn-junction-diode"
+            element={
+              <PNJunctionExperimentPage
+                bookmarks={bookmarks}
+                onToggleBookmark={toggleBookmark}
+              />
+            }
+          />
+          <Route
+            path="/experiments/17"
+            element={
+              <PNJunctionExperimentPage
+                bookmarks={bookmarks}
+                onToggleBookmark={toggleBookmark}
+              />
+            }
+          />
+          <Route
+            path="/experiments/planck-constant-led"
+            element={
+              <PlanckLEDExperimentPage
+                bookmarks={bookmarks}
+                onToggleBookmark={toggleBookmark}
+              />
+            }
+          />
+          <Route
+            path="/experiments/10"
+            element={
+              <PlanckLEDExperimentPage
+                bookmarks={bookmarks}
+                onToggleBookmark={toggleBookmark}
               />
             }
           />

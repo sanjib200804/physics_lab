@@ -1,124 +1,158 @@
-import { useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Bookmark, Clock, FlaskConical } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { EXPERIMENTS_DATA } from '../../data/experimentsData';
-import { ExperimentCard } from '../library/ExperimentCard';
-import { initChapterTransition } from '../../animations/scrollScenes';
-import { animateCardsEntrance } from '../../animations/cardAnimations';
+import { MagicCard } from '../ui/magic-card';
+import { Badge } from '../ui/badge';
+import { Button } from '../ui/button';
 
 export const FeaturedExperimentsSection = ({
-  bookmarks,
+  bookmarks = [],
   onToggleBookmark,
-  onQuickView,
 }) => {
-  const containerRef = useRef(null);
   const navigate = useNavigate();
-  const featured = EXPERIMENTS_DATA.filter((e) => e.featured);
-
-  useEffect(() => {
-    const chapterCtx = initChapterTransition(containerRef.current);
-    const cardsCtx = animateCardsEntrance(containerRef.current, '.featured-card-wrapper');
-
-    return () => {
-      chapterCtx?.revert();
-      cardsCtx?.revert();
-    };
-  }, []);
+  const experiments = EXPERIMENTS_DATA;
 
   return (
     <section
-      id="featured-section"
-      ref={containerRef}
-      className="pt-6 pb-12 lg:pt-8 lg:pb-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      id="experiments-section"
+      className="py-12 lg:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full border-t border-black/5 dark:border-white/10"
     >
-      {/* Chapter Transition Header (Section A) */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2 chapter-number">
-          <span className="text-xs font-bold uppercase tracking-widest text-[#3569FF] font-scientific-mono">
-            01 / CURATED PRACTICALS
-          </span>
-          <div className="h-px bg-black/10 dark:bg-white/10 flex-1 chapter-line origin-left" />
+      {/* Compact SaaS Section Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <FlaskConical className="w-4 h-4 text-[#3569FF]" />
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#3569FF] font-scientific-mono">
+              Interactive Labs
+            </span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#15161A] dark:text-white tracking-tight">
+            Physics Experiments
+          </h2>
+          <p className="text-sm text-[#77766F] dark:text-[#8E93A2] mt-1">
+            Select an experiment to open its interactive workbench, theory, and observation data.
+          </p>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#15161A] dark:text-white font-sans tracking-tight chapter-title">
-              Featured Experiments
-            </h2>
-            <p className="text-sm sm:text-base text-[#77766F] dark:text-[#8E93A2] mt-2 chapter-subtitle">
-              Handpicked experiments with complete apparatus diagrams, theoretical derivations, and validated datasets.
-            </p>
-          </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => navigate('/experiments')}
+          className="rounded-full border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] hover:bg-neutral-50 dark:hover:bg-[#1D2436] text-xs font-semibold self-start sm:self-auto cursor-pointer"
+        >
+          <span>View Library</span>
+          <ArrowRight className="w-3.5 h-3.5 ml-1" />
+        </Button>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => navigate('/experiments')}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-[#15161A] dark:text-white hover:text-[#3569FF] px-4 py-2 rounded-full bg-white dark:bg-[#141926] border border-black/10 dark:border-white/10 shadow-2xs group self-start md:self-auto shrink-0 cursor-pointer transition-colors"
-          >
-            <span>View All Experiments</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-          </button>
+      {/* SaaS Experiment Grid or Empty State */}
+      {experiments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-black/15 dark:border-white/15 p-12 text-center">
+          <FlaskConical className="w-8 h-8 text-[#3569FF] mx-auto mb-3 opacity-80" />
+          <h3 className="text-base font-bold text-[#15161A] dark:text-white">
+            No experiments added yet
+          </h3>
+          <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1 max-w-md mx-auto">
+            Add your real experiment data in src/data/experimentsData.js to display interactive cards here.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {experiments.map((exp) => {
+          const isBookmarked = bookmarks.includes(exp.id);
+          const targetSlug = exp.slug || exp.id;
+          const formulaPreview = exp.formulas?.[0]?.equation;
 
-      {/* Varied Asymmetrical Editorial Grid Layout (matching reference library composition) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-        {/* Prominent Feature Card (span 7 cols) */}
-        {featured[0] && (
-          <div className="lg:col-span-7 featured-card-wrapper">
-            <ExperimentCard
-              experiment={featured[0]}
-              variant="feature"
-              isBookmarked={bookmarks.includes(featured[0].id)}
-              onToggleBookmark={onToggleBookmark}
-              onSelect={(slug) => navigate(`/experiments/${slug}`)}
-              onQuickView={onQuickView}
-            />
-          </div>
-        )}
+          return (
+            <MagicCard
+              key={exp.id}
+              gradientFrom="#3569FF"
+              gradientTo="#8055ED"
+              gradientColor="#3569FF"
+              gradientOpacity={0.08}
+              className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#141926] shadow-2xs hover:shadow-md transition-all duration-200 cursor-pointer"
+            >
+              <div
+                onClick={() => navigate(`/experiments/${targetSlug}`)}
+                className="p-6 flex flex-col justify-between h-full gap-5"
+              >
+                <div className="space-y-3">
+                  {/* Top Row: Badges + Bookmark */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge
+                        variant="secondary"
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold bg-[#3569FF]/10 text-[#3569FF] border border-[#3569FF]/20"
+                      >
+                        {exp.topicLabel}
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className="rounded-full px-2.5 py-0.5 text-[11px] font-scientific-mono text-[#77766F] dark:text-[#8E93A2] border-black/10 dark:border-white/10"
+                      >
+                        {exp.difficulty}
+                      </Badge>
+                    </div>
 
-        {/* Feature 2: High-contrast Editorial Card (span 5 cols) */}
-        {featured[1] && (
-          <div className="lg:col-span-5 featured-card-wrapper">
-            <ExperimentCard
-              experiment={featured[1]}
-              variant="editorial"
-              isBookmarked={bookmarks.includes(featured[1].id)}
-              onToggleBookmark={onToggleBookmark}
-              onSelect={(slug) => navigate(`/experiments/${slug}`)}
-              onQuickView={onQuickView}
-            />
-          </div>
-        )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleBookmark?.(exp.id);
+                      }}
+                      aria-label={`Bookmark ${exp.title}`}
+                      className={`p-2 rounded-full border transition-colors cursor-pointer ${
+                        isBookmarked
+                          ? 'bg-[#3569FF] text-white border-[#3569FF]'
+                          : 'bg-transparent text-[#77766F] border-black/10 dark:border-white/10 hover:text-[#15161A] dark:hover:text-white'
+                      }`}
+                    >
+                      <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-current' : ''}`} />
+                    </button>
+                  </div>
 
-        {/* Feature 3: Standard Editorial Card (span 6 cols) */}
-        {featured[2] && (
-          <div className="lg:col-span-6 featured-card-wrapper">
-            <ExperimentCard
-              experiment={featured[2]}
-              variant="editorial"
-              isBookmarked={bookmarks.includes(featured[2].id)}
-              onToggleBookmark={onToggleBookmark}
-              onSelect={(slug) => navigate(`/experiments/${slug}`)}
-              onQuickView={onQuickView}
-            />
-          </div>
-        )}
+                  {/* Title & Tagline */}
+                  <div>
+                    <h3 className="text-lg sm:text-xl font-bold text-[#15161A] dark:text-white tracking-tight group-hover:text-[#3569FF] transition-colors">
+                      {exp.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#77766F] dark:text-[#8E93A2] mt-1.5 leading-relaxed line-clamp-2">
+                      {exp.tagline || exp.aim}
+                    </p>
+                  </div>
 
-        {/* Feature 4: Wide Horizontal Card (span 6 cols) */}
-        {featured[3] && (
-          <div className="lg:col-span-6 featured-card-wrapper">
-            <ExperimentCard
-              experiment={featured[3]}
-              variant="editorial"
-              isBookmarked={bookmarks.includes(featured[3].id)}
-              onToggleBookmark={onToggleBookmark}
-              onSelect={(slug) => navigate(`/experiments/${slug}`)}
-              onQuickView={onQuickView}
-            />
-          </div>
-        )}
-      </div>
+                  {/* Formula Snippet */}
+                  {formulaPreview && (
+                    <div className="px-3 py-2 rounded-xl bg-neutral-50 dark:bg-white/5 border border-black/5 dark:border-white/10 font-scientific-mono text-xs text-[#15161A] dark:text-neutral-200 truncate">
+                      {formulaPreview}
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer Row */}
+                <div className="pt-4 border-t border-black/5 dark:border-white/10 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[#77766F] dark:text-[#8E93A2] font-scientific-mono">
+                    {exp.duration ? (
+                      <>
+                        <Clock className="w-3.5 h-3.5 text-[#3569FF]" />
+                        {exp.duration}
+                      </>
+                    ) : (
+                      exp.topicLabel
+                    )}
+                  </span>
+
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#15161A] dark:text-white">
+                    <span>Open Experiment</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#3569FF]" />
+                  </span>
+                </div>
+              </div>
+            </MagicCard>
+          );
+        })}
+        </div>
+      )}
     </section>
   );
 };
