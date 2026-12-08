@@ -1,0 +1,86 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PHYSICA Observatory — Interactive Physics Virtual Lab">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0F19" />
+      <stop offset="55%" stop-color="#111827" />
+      <stop offset="100%" stop-color="#0D111A" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3569FF" />
+      <stop offset="100%" stop-color="#8055ED" />
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3569FF" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#3569FF" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowViolet" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8055ED" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#8055ED" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="320" rx="20" fill="url(#bgGrad)" />
+  <rect width="1200" height="320" rx="20" fill="url(#grid)" />
+
+  <!-- Ambient Glows -->
+  <circle cx="940" cy="170" r="190" fill="url(#glowBlue)">
+    <animate attributeName="r" values="175;205;175" dur="6s" repeatCount="indefinite" />
+  </circle>
+  <circle cx="260" cy="260" r="170" fill="url(#glowViolet)">
+    <animate attributeName="r" values="160;190;160" dur="7s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- Animated Sine Wave -->
+  <path d="M0 260 Q 150 220 300 260 T 600 260 T 900 260 T 1200 260" fill="none" stroke="url(#accentGrad)" stroke-width="2" stroke-opacity="0.45">
+    <animate
+      attributeName="d"
+      values="M0 260 Q 150 220 300 260 T 600 260 T 900 260 T 1200 260;M0 260 Q 150 300 300 260 T 600 260 T 900 260 T 1200 260;M0 260 Q 150 220 300 260 T 600 260 T 900 260 T 1200 260"
+      dur="5s"
+      repeatCount="indefinite"
+    />
+  </path>
+
+  <!-- Animated Orbital Ring & Swinging Pendulum (Right) -->
+  <g transform="translate(960, 155)">
+    <ellipse cx="0" cy="0" rx="115" ry="42" fill="none" stroke="rgba(255,255,255,0.12)" stroke-dasharray="4 6" transform="rotate(-18)" />
+    <ellipse cx="0" cy="0" rx="95" ry="34" fill="none" stroke="rgba(128,85,237,0.28)" stroke-dasharray="3 5" transform="rotate(22)" />
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="-16 0 -85;16 0 -85;-16 0 -85" dur="3.4s" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1" repeatCount="indefinite" />
+      <line x1="0" y1="-85" x2="0" y2="35" stroke="rgba(255,255,255,0.55)" stroke-width="2" />
+      <circle cx="0" cy="-85" r="4" fill="#3569FF" />
+      <circle cx="0" cy="35" r="18" fill="url(#accentGrad)" />
+      <circle cx="-5" cy="29" r="5" fill="rgba(255,255,255,0.45)" />
+    </g>
+  </g>
+
+  <!-- Eyebrow -->
+  <text x="64" y="88" fill="#8E93A2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700" letter-spacing="3">
+    EXPLORE • LEARN • DISCOVER
+  </text>
+
+  <!-- Brand Title -->
+  <text x="64" y="142" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="44" font-weight="800" letter-spacing="-0.5">
+    PHYSICA Observatory
+  </text>
+
+  <!-- Tagline -->
+  <text x="64" y="184" fill="#E5E7EB" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="600">
+    Don't Just Learn Physics. Experience It.
+  </text>
+
+  <!-- Animated Typing Pill -->
+  <g transform="translate(64, 212)">
+    <rect width="340" height="36" rx="18" fill="rgba(53,105,255,0.14)" stroke="rgba(53,105,255,0.45)" />
+    <text x="18" y="23" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="600">
+      Explore Interactive Labs
+      <tspan fill="#3569FF">
+        |
+        <animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite" />
+      </tspan>
+    </text>
+  </g>
+</svg>
